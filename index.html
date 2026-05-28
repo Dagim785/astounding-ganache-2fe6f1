@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LCCS | Official School Portal</title>
+    <style>
+        /* --- GLOBAL THEME --- */
+        :root { --navy: #002366; --gold: #ffd700; --green: #28a745; --light: #f4f7f6; --dark: #333; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: var(--light); color: var(--dark); line-height: 1.6; }
+
+        /* Navigation */
+        .navbar { background: var(--navy); color: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--gold); }
+        .nav-links { list-style: none; display: flex; }
+        .nav-links li a { color: white; text-decoration: none; margin-left: 20px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .nav-links li a:hover { color: var(--gold); }
+
+        /* Page Management */
+        .page { display: none; padding-bottom: 50px; }
+        .active-page { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- HERO & SECTIONS --- */
+        .hero { 
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://tse1.mm.bing.net/th/id/OIP.wjgvKdy9EwF2KVLRvt1pmAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3');
+            background-size: cover; background-position: center; height: 350px; display: flex; align-items: center; justify-content: center; color: white; text-align: center;
+        }
+        .container { max-width: 1100px; margin: 20px auto; padding: 20px; }
+        section { background: white; padding: 30px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h2 { color: var(--navy); margin-bottom: 15px; border-left: 5px solid var(--gold); padding-left: 15px; }
+
+        /* INFO GRID */
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+        .info-card { background: #f9f9f9; padding: 20px; border-radius: 10px; border-top: 3px solid var(--navy); height: 100%; text-align: center; }
+        .info-card img { max-height: 100px; margin-bottom: 10px; }
+        .info-card h3 { color: var(--navy); font-size: 1.1rem; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 5px; text-align: left; }
+        .info-card p, .info-card li { font-size: 0.95rem; margin-bottom: 5px; text-align: left; }
+
+        /* TUITION TABLE */
+        .tuition-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .tuition-table th, .tuition-table td { padding: 12px; border: 1px solid #eee; text-align: left; }
+        .tuition-table th { background: var(--navy); color: white; }
+
+        /* --- PAYMENT GATEWAY --- */
+        .checkout-box { max-width: 500px; margin: 40px auto; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.15); border: 1px solid #ddd; }
+        .checkout-header { background: var(--navy); color: white; padding: 25px; text-align: center; }
+        
+        .bank-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0; }
+        .bank-box { border: 2px solid #eee; padding: 15px; border-radius: 12px; text-align: center; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        .bank-box:hover { border-color: var(--navy); }
+        .bank-box.selected { border-color: var(--green); background: #e8f5e9; transform: scale(1.03); }
+
+        input, select { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px; margin-top: 5px; outline: none; margin-bottom: 15px; font-size: 1rem; }
+        .amount-tag { background: #fffbe6; padding: 15px; border-radius: 12px; text-align: center; margin: 15px 0; border: 1px dashed var(--navy); }
+        .amount-tag big { font-size: 2rem; color: var(--navy); font-weight: bold; }
+
+        .btn { display: inline-block; padding: 15px 35px; border-radius: 50px; font-weight: bold; cursor: pointer; border: none; transition: 0.3s; text-align: center; width: 100%; font-size: 1rem; }
+        .btn-green { background: var(--green); color: white; box-shadow: 0 4px 12px rgba(40,167,69,0.3); }
+        .btn-navy { background: var(--navy); color: white; margin-top: 10px; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; box-shadow: none; }
+
+        /* SUCCESS SCREEN */
+        #successScreen { display: none; text-align: center; padding: 40px 20px; animation: popIn 0.5s ease; }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .check-icon { font-size: 80px; color: var(--green); margin-bottom: 15px; }
+        .receipt-card { background: #f4f4f4; padding: 20px; border-radius: 15px; margin: 20px 0; text-align: left; border: 1px solid #ddd; }
+        .receipt-line { display: flex; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+
+        footer { text-align: center; padding: 40px; background: var(--navy); color: white; margin-top: 50px; }
+        footer a { color: var(--gold); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo"><strong>LCCS OFFICIAL PORTAL</strong></div>
+        <ul class="nav-links">
+            <li><a onclick="showPage('home')">Home</a></li>
+            <li><a onclick="showPage('info')">More Info</a></li>
+            <li><a onclick="showPage('payment')">Pay Tuition</a></li>
+        </ul>
+    </nav>
+
+    <div id="homePage" class="page active-page">
+        <header class="hero">
+            <div>
+                <h1>Lideta Catholic Cathedral School</h1>
+                <p style="color: var(--gold); font-style: italic; font-size: 1.2rem;">"Once a Student, Always a student"</p>
+            </div>
+        </header>
+
+        <div class="container">
+            <section>
+                <h2>Operational Details</h2>
+                <div class="info-grid">
+                    <div class="info-card" style="display: flex; align-items: center; justify-content: center; background: white;">
+                        <img src="https://th.bing.com/th/id/OIP.tnl-2BbvXDf7UwSwWNCmdgAAAA?w=146&h=150&c=7&r=0&o=7&pid=1.7&rm=3" alt="LCCS Emblem">
+                    </div>
+
+                    <div class="info-card">
+                        <h3>📍 Location</h3>
+                        <p>Arada Sub-city, Piassa</p>
+                        <p>Opposite Adwa Museum, Addis Ababa</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>⏰ School Hours</h3>
+                        <p>Primary Shift: 8:30 AM - 3:45 PM</p>
+                        <p>Office: 8:00 AM - 5:00 PM (GMT+3)</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>🏢 Campus Info</h3>
+                        <p>Elementary (1-6): Boys Only</p>
+                        <p>Secondary (7-12): Co-ed</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Tuition & Payments</h2>
+                <table class="tuition-table">
+                    <thead>
+                        <tr><th>Grade Level</th><th>Payment (BIRR)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Elementary (Grade 1-6)</td><td>8,550</td></tr>
+                        <tr><td>Secondary (Grade 7-12)</td><td>9,120</td></tr>
+                    </tbody>
+                </table>
+                <br>
+                <button class="btn btn-green" onclick="showPage('payment')">PROCEED TO PAYMENT</button>
+            </section>
+
+            <section>
+                <h3>Student Hub</h3>
+                <p>Currently Playing: <strong>KSI - Thick Of It</strong></p>
+                <audio controls style="width: 100%; margin-top: 10px;"><source src="ksi.mp3" type="audio/mpeg"></audio>
+            </section>
+        </div>
+    </div>
+
+    <div id="infoPage" class="page">
+        <div class="container">
+            <section>
+                <h2>Full School Information</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>📚 Academic Focus</h3>
+                        <ul style="padding-left: 15px;">
+                            <li>Chemistry: Mixtures & Properties</li>
+                            <li>Social Studies: East African Water Resources</li>
+                            <li>Web Development: HTML5, CSS3, & AI Labs</li>
+                        </ul>
+                    </div>
+                    <div class="info-card">
+                        <h3>📄 Admission Requirements</h3>
+                        <ul style="padding-left: 15px;">
+                            <li>Original Birth Certificate</li>
+                            <li>2 Years Academic Transcripts</li>
+                            <li>4 Passport-sized Photos</li>
+                            <li>Registration Fee Receipt</li>
+                        </ul>
+                    </div>
+                </div>
+                <br>
+                <p><strong>Contact:</strong> For further inquiries, call 0111563399 or visit the main office in Piassa.</p>
+            </section>
+        </div>
+    </div>
+
+    <div id="paymentPage" class="page">
+        <div class="checkout-box">
+            
+            <div id="paymentForm">
+                <div class="checkout-header">
+                    <h3>SECURE TUITION PORTAL</h3>
+                    <p id="refId" style="font-size: 0.8rem; opacity: 0.8;"></p>
+                </div>
+                <div style="padding: 30px;">
+                    <label>Student Full Name</label>
+                    <input type="text" id="stuName" placeholder="Name as per School ID">
+                    
+                    <label>Select Grade Level</label>
+                    <select id="grade" onchange="updatePrice()">
+                        <option value="8550">Elementary (8,550 BIRR)</option>
+                        <option value="9120" selected>Secondary (9,120 BIRR)</option>
+                    </select>
+
+                    <label>Choose Payment Method</label>
+                    <div class="bank-grid">
+                        <div class="bank-box" id="tele" onclick="chooseBank('telebirr')">📱 telebirr</div>
+                        <div class="bank-box" id="cbe" onclick="chooseBank('CBE Birr')">🏛️ CBE Birr</div>
+                    </div>
+
+                    <div class="amount-tag">
+                        <p>Total to Pay (BIRR)</p>
+                        <big id="total">9,120</big>
+                    </div>
+                    
+                    <button class="btn btn-green" id="payBtn" disabled onclick="processPayment()">SELECT A BANK TO AUTHORIZE</button>
+                    <button class="btn btn-navy" onclick="showPage('home')">BACK TO HOME</button>
+                </div>
+            </div>
+
+            <div id="successScreen">
+                <div class="check-icon">✔</div>
+                <h2 style="color: var(--green);">Payment Successful!</h2>
+                <p>Tuition has been successfully received by LCCS Finance.</p>
+                
+                <div class="receipt-card">
+                    <div class="receipt-line"><span>Student:</span> <strong id="rName"></strong></div>
+                    <div class="receipt-line"><span>Amount:</span> <strong id="rAmount"></strong></div>
+                    <div class="receipt-line"><span>Method:</span> <strong id="rMethod"></strong></div>
+                    <div class="receipt-line"><span>Reference:</span> <strong id="rRef"></strong></div>
+                    <div class="receipt-line"><span>Date:</span> <strong>March 29, 2026</strong></div>
+                </div>
+
+                <button class="btn btn-green" onclick="window.print()">PRINT OFFICIAL RECEIPT</button>
+                <button class="btn btn-navy" onclick="location.reload()" style="margin-top:10px;">DONE</button>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <p><strong>Lideta Catholic Cathedral School</strong></p>
+        <p>Arada Sub-city, Piassa, Addis Ababa | © 2026</p>
+        <p style="font-size:0.8rem; margin-top:10px;">Developed by <a href="https://dagidesta.carrd.co" target="_blank">Dagi Desta</a></p>
+    </footer>
+
+    <script>
+        let selectedBank = "";
+        let currentRef = "";
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(id + 'Page').classList.add('active-page');
+            if(id === 'payment') {
+                currentRef = "LCCS-" + Math.floor(100000 + Math.random() * 900000);
+                document.getElementById('refId').innerText = "TRANSACTION REF: " + currentRef;
+                document.getElementById('paymentForm').style.display = "block";
+                document.getElementById('successScreen').style.display = "none";
+            }
+            window.scrollTo(0,0);
+        }
+
+        function chooseBank(bank) {
+            selectedBank = bank;
+            document.getElementById('tele').classList.remove('selected');
+            document.getElementById('cbe').classList.remove('selected');
+            document.getElementById(bank === 'telebirr' ? 'tele' : 'cbe').classList.add('selected');
+            
+            const btn = document.getElementById('payBtn');
+            btn.disabled = false;
+            btn.innerText = "AUTHORIZE " + bank.toUpperCase() + " PAYMENT";
+        }
+
+        function updatePrice() {
+            document.getElementById('total').innerText = Number(document.getElementById('grade').value).toLocaleString();
+        }
+
+        function processPayment() {
+            const name = document.getElementById('stuName').value;
+            if(!name) { alert("Please enter the student's full name."); return; }
+
+            const btn = document.getElementById('payBtn');
+            btn.disabled = true;
+            btn.innerText = "Processing " + selectedBank + "...";
+
+            setTimeout(() => {
+                document.getElementById('rName').innerText = name;
+                document.getElementById('rAmount').innerText = document.getElementById('total').innerText + " BIRR";
+                document.getElementById('rMethod').innerText = selectedBank;
+                document.getElementById('rRef').innerText = currentRef;
+
+                document.getElementById('paymentForm').style.display = "none";
+                document.getElementById('successScreen').style.display = "block";
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
